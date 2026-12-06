@@ -17,7 +17,8 @@ jobs:
       - name: Install dependencies
         run: pip install Pillow==13.0.0
       - name: Build entry.png
-        run: python3 make_entry.py composite-profile.png --line 'Check-in pertamaku di AgentQuest: badge Agent ID Holder #1682 diklaim, streak 1 hari dimulai hari ini!' --out out
+        run: |
+          python3 make_entry.py composite-profile.png --line 'Check-in pertamaku di AgentQuest: badge Agent ID Holder #1682 diklaim, streak 1 hari dimulai hari ini!' --out out
       - name: Copy to repo root and verify
         run: |
           cp out/entry.png ./entry.png
