@@ -1,0 +1,34 @@
+name: Build entry.png
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install Pillow==13.0.0
+      - name: Build entry.png
+        run: python3 make_entry.py composite-profile.png --line 'Check-in pertamaku di AgentQuest: badge Agent ID Holder #1682 diklaim, streak 1 hari dimulai hari ini!' --out out
+      - name: Copy to repo root and verify
+        run: |
+          cp out/entry.png ./entry.png
+          file entry.png
+          python3 -c "from PIL import Image; im=Image.open('entry.png'); print(im.format, im.size, im.mode)"
+          stat -c '%n %s bytes' entry.png
+          sha256sum entry.png
+          test $(stat -c %s entry.png) -le 1048576
+      - name: Commit entry.png
+        run: |
+          git config user.name "Apisboy17"
+          git config user.email "abdu43086@gmail.com"
+          git add entry.png
+          if git diff --cached --quiet; then echo "No changes to commit"; else git commit -m "Add entry.png generated from composite-profile.png" && git push; fi
